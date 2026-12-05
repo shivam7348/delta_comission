@@ -197,7 +197,7 @@ tfoot tr.all td{background:var(--surface);border-top:1px solid var(--line);color
           <option value="name-desc">Doctor: Z to A</option>
         </select></div>
         <label class="check" for="posOnly"><input type="checkbox" id="posOnly"><span>Only doctors with commission</span></label>
-        <div class="exp"><button class="btn primary expbtn" type="button" data-view="sum" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><button class="btn expbtn" type="button" data-view="sum" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
+        <div class="exp"><button class="btn primary expbtn" type="button" data-view="sum" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><label class="check hidedoc" title="Doctor names will not appear in the PDF"><input type="checkbox" class="hideDocCb"><span>Hide doctor name in PDF</span></label><label class="check hidedoc" title="Original and final commission totals will not appear at the top of the PDF"><input type="checkbox" class="hideCommCb" checked><span>Hide commission totals in PDF</span></label><button class="btn expbtn" type="button" data-view="sum" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
       </div>
       <div class="scope" id="scope-sum"></div>
       <details class="colpick" data-view="sum"><summary>Choose columns for Excel and PDF</summary><div class="colbody"></div></details>
@@ -218,7 +218,7 @@ tfoot tr.all td{background:var(--surface);border-top:1px solid var(--line);color
           <option value="comm-asc">Commission: low to high</option>
           <option value="tx-asc">Visits: fewest first</option>
         </select></div>
-        <div class="exp"><button class="btn primary expbtn" type="button" data-view="pt" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><button class="btn expbtn" type="button" data-view="pt" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
+        <div class="exp"><button class="btn primary expbtn" type="button" data-view="pt" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><label class="check hidedoc" title="Doctor names will not appear in the PDF"><input type="checkbox" class="hideDocCb"><span>Hide doctor name in PDF</span></label><label class="check hidedoc" title="Original and final commission totals will not appear at the top of the PDF"><input type="checkbox" class="hideCommCb" checked><span>Hide commission totals in PDF</span></label><button class="btn expbtn" type="button" data-view="pt" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
       </div>
       <div class="scope" id="scope-pt"></div>
       <details class="colpick" data-view="pt"><summary>Choose columns for Excel and PDF</summary><div class="colbody"></div></details>
@@ -232,7 +232,7 @@ tfoot tr.all td{background:var(--surface);border-top:1px solid var(--line);color
         <div class="grow"><input type="search" id="tq" placeholder="Search any transaction detail" aria-label="Search transactions" autocomplete="off"></div>
         <div class="sel"><select id="tDoc" aria-label="Filter transactions by doctor"></select></div>
         <label class="check" for="tCorr"><input type="checkbox" id="tCorr"><span>Only corrected commissions</span></label>
-        <div class="exp"><button class="btn primary expbtn" type="button" data-view="tx" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><button class="btn expbtn" type="button" data-view="tx" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
+        <div class="exp"><button class="btn primary expbtn" type="button" data-view="tx" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><label class="check hidedoc" title="Doctor names will not appear in the PDF"><input type="checkbox" class="hideDocCb"><span>Hide doctor name in PDF</span></label><label class="check hidedoc" title="Original and final commission totals will not appear at the top of the PDF"><input type="checkbox" class="hideCommCb" checked><span>Hide commission totals in PDF</span></label><button class="btn expbtn" type="button" data-view="tx" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
       </div>
       <div class="scope" id="scope-tx"></div>
       <details class="colpick" data-view="tx"><summary>Choose columns for Excel and PDF</summary><div class="colbody"></div></details>
@@ -364,7 +364,7 @@ function detectMap(raw,hr){
 var FIELDS=[{k:'amount',l:'Amount'},{k:'doctor',l:'Referral Doctor'},{k:'commission',l:'Doctor Referring Commission'},{k:'patient',l:'Patient',opt:1},{k:'date',l:'Bill Date',opt:1},{k:'test',l:'Test / Package',opt:1}];
 var REQ=FIELDS.filter(function(f){return !f.opt});
 var S={fileName:'',sheets:{},sheetName:'',hr:0,map:{},conf:{},fill:true,fillTouched:false,R:null,
-  view:{q:'',sort:'comm-desc',pos:false},xc:{},doc:'',pt:{q:'',sort:'amt-desc',limit:200},tx:{q:'',corr:false,limit:150},tab:'sum'};
+  view:{q:'',sort:'comm-desc',pos:false},xc:{},hideDoc:false,hideComm:true,doc:'',pt:{q:'',sort:'amt-desc',limit:200},tx:{q:'',corr:false,limit:150},tab:'sum'};
 
 /* ---------- messages / busy ---------- */
 function showMsgs(list){
@@ -729,13 +729,13 @@ function colDefs(kind){
   if(kind==='doc')return [
     {id:'n',label:'Total transactions',pl:'Transactions',on:1,num:1,sum:'int',v:function(d){return d.n}},
     {id:'amt',label:'Total amount',pl:'Amount (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.a/100}},
-    {id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.o/100}},
+    {id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:0,num:1,sum:'money',v:function(d){return d.o/100}},
     {id:'final',label:FINAL,pl:'Final commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.c/100}}];
   if(kind==='pt')return [
     {id:'doctor',label:'Referral doctor',pl:'Referral doctor',on:1,v:function(d){return Array.from(d.docs).join('; ')}},
     {id:'n',label:'Visits',pl:'Visits',on:1,num:1,sum:'int',v:function(d){return d.n}},
     {id:'amt',label:'Total amount',pl:'Amount (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.a/100}},
-    {id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.o/100}},
+    {id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:0,num:1,sum:'money',v:function(d){return d.o/100}},
     {id:'final',label:FINAL,pl:'Final commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.c/100}}];
   var a=[{id:'row',label:'Row in file',pl:'Row',on:0,num:1,v:function(t){return t.row}}];
   if(m.date>=0)a.push({id:'date',label:'Date',pl:'Date',on:1,v:function(t){return t.date}});
@@ -748,7 +748,7 @@ function colDefs(kind){
   });
   a.push({id:'doctor',label:'Referral doctor',pl:'Referral doctor',on:1,v:function(t){return t.doctor}});
   a.push({id:'amount',label:'Amount',pl:'Amount (Rs.)',on:1,num:1,sum:'money',v:function(t){return t.amount}});
-  a.push({id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:1,num:1,sum:'money',v:function(t){return t.orig===null?'':t.orig}});
+  a.push({id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:0,num:1,sum:'money',v:function(t){return t.orig===null?'':t.orig}});
   a.push({id:'final',label:FINAL,pl:'Final commission (Rs.)',on:1,num:1,sum:'money',v:function(t){return t.final}});
   return a;
 }
@@ -814,15 +814,15 @@ function pdfText(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ
 function buildPdf(view){
   var J=window.jspdf&&window.jspdf.jsPDF;
   if(!J)throw new Error('The PDF library did not load. Check your internet connection and reload the page.');
-  var tx=scopeTx(view),one=docLabel(tx),multi=!one;
+  var tx=scopeTx(view),one=docLabel(tx),multi=!one,hide=!!S.hideDoc;
   var kind=view==='pt'?'pt':(view==='sum'&&multi?'doc':'tx');
-  var cols=selCols(kind).filter(function(c){return !(c.id==='doctor'&&!multi&&kind!=='doc')});
+  var cols=selCols(kind).filter(function(c){return !(c.id==='doctor'&&(hide||(!multi&&kind!=='doc')))});
   if(kind==='tx'&&!cols.length)throw new Error('Choose at least one column for the transactions table.');
   var items=itemsFor(kind,tx,view),fixed=kind==='doc'?'Referral doctor':kind==='pt'?'Patient':null,base=fixed?2:1;
   var head=['#'].concat(fixed?[fixed]:[]).concat(cols.map(function(c){return c.pl}));
   var hasFinal=cols.some(function(c){return c.id==='final'}),hasOrig=cols.some(function(c){return c.id==='orig'});
   var body=items.map(function(it,i){
-    var r=[i+1];if(fixed)r.push(pdfText(it.name));
+    var r=[i+1];if(fixed)r.push(hide&&kind==='doc'?'Doctor '+(i+1):pdfText(it.name));
     cols.forEach(function(c){
       var v=c.v(it);
       if(c.sum==='money')r.push(v===''?'':nf(v)+(kind==='tx'&&c.id==='final'&&it.corrected?'*':''));
@@ -848,14 +848,14 @@ function buildPdf(view){
   var pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
   doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(10,107,106);doc.text('Doctor Wise Commission Report',12,16);
   doc.setFontSize(12);doc.setTextColor(15,42,44);
-  doc.text(pdfText(one?'Referral doctor: '+one:(kind==='pt'?'Patient wise summary':kind==='tx'?'Transaction details':'Doctor wise summary')+(new Set(tx.map(function(t){return t.key})).size===S.R.docs.length?' (all doctors)':' (selected doctors)')),12,23);
+  doc.text(pdfText(one&&!hide?'Referral doctor: '+one:(kind==='pt'?'Patient wise summary':kind==='tx'?'Transaction details':'Doctor wise summary')+(new Set(tx.map(function(t){return t.key})).size===S.R.docs.length?' (all doctors)':' (selected doctors)')),12,23);
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(88,112,111);
-  doc.text(pdfText('Source file: '+S.fileName+'   |   Generated: '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})),12,29);
+  doc.text(pdfText('Generated: '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})),12,29);
   doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(15,42,44);
   doc.text('Transactions: '+tx.length+'     Total amount: Rs. '+money(A),12,36);
-  doc.text('Original commission: Rs. '+money(O)+'     Final commission (negatives as 0): Rs. '+money(C),12,42);
+  if(!S.hideComm)doc.text('Original commission: Rs. '+money(O)+'     Final commission (negatives as 0): Rs. '+money(C),12,42);
   var cs={};right.forEach(function(i){cs[i]={halign:'right'}});
-  doc.autoTable({head:[head],body:body,foot:[foot],startY:47,theme:'grid',showFoot:'lastPage',margin:{left:12,right:12,bottom:16},
+  doc.autoTable({head:[head],body:body,foot:[foot],startY:S.hideComm?41:47,theme:'grid',showFoot:'lastPage',margin:{left:12,right:12,bottom:16},
     styles:{fontSize:8.5,cellPadding:1.8,lineColor:[217,229,228],lineWidth:.1,textColor:[15,42,44]},
     headStyles:{fillColor:[13,139,138],textColor:255,fontStyle:'bold',halign:'left'},
     footStyles:{fillColor:[222,242,241],textColor:[15,42,44],fontStyle:'bold'},
@@ -872,9 +872,9 @@ function buildPdf(view){
 }
 function safeName(s){return String(s).replace(/[^\p{L}\p{N} ._-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,60)}
 function exportName(view,ext){
-  var tx=scopeTx(view),one=docLabel(tx);
+  var tx=scopeTx(view),one=docLabel(tx),hide=ext==='pdf'&&S.hideDoc;
   var what=view==='pt'?'Patient Wise':view==='tx'?'Transactions':'Commission Summary';
-  var who=one?safeName(one):(new Set(tx.map(function(t){return t.key})).size===S.R.docs.length?'All Doctors':'Selected Doctors');
+  var who=hide?'Doctor Hidden':one?safeName(one):(new Set(tx.map(function(t){return t.key})).size===S.R.docs.length?'All Doctors':'Selected Doctors');
   return 'Doctor Wise '+what+' - '+who+'.'+ext;
 }
 var dlP=null;
@@ -962,6 +962,8 @@ $('tab-sum').addEventListener('click',function(){setTab('sum')});
 $('tab-pt').addEventListener('click',function(){setTab('pt')});
 $('tab-tx').addEventListener('click',function(){setTab('tx')});
 document.addEventListener('change',function(e){
+  var h=e.target;if(h.matches&&h.matches('.hideDocCb')){S.hideDoc=h.checked;Array.prototype.forEach.call(document.querySelectorAll('.hideDocCb'),function(x){x.checked=S.hideDoc});return}
+  if(h.matches&&h.matches('.hideCommCb')){S.hideComm=h.checked;Array.prototype.forEach.call(document.querySelectorAll('.hideCommCb'),function(x){x.checked=S.hideComm});return}
   var t=e.target;if(!t.matches||!t.matches('.colbody input[data-g]'))return;
   var g=t.getAttribute('data-g'),id=t.getAttribute('data-id');
   (S.xc[g]||(S.xc[g]={}))[id]=t.checked;
