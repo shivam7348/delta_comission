@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doctor Commission Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered column. Upload bar on top, summary cards, then tabbed tables. Teal accent, neutral greens-greys. */
+:root{--bg:#f1f6f6;--surface:#fff;--ink:#0f2a2c;--muted:#58706f;--line:#d9e5e4;--accent:#0d8b8a;--accent-ink:#fff;--accent-deep:#0a6b6a;--accent-soft:#def2f1;--row-alt:#f6fafa;--warn:#8a4b00;--warn-bg:#fdf1d6;--bad:#a3271c;--bad-bg:#fde8e6;--good:#176a3f;--good-bg:#e1f4e8;--shadow:0 1px 2px rgba(15,42,44,.06),0 4px 14px rgba(15,42,44,.05);--font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1819;--surface:#112427;--ink:#e5f1f1;--muted:#93aeae;--line:#233a3d;--accent:#2fb9b6;--accent-ink:#062a2a;--accent-deep:#5fd6d3;--accent-soft:#12393b;--row-alt:#0f2124;--warn:#f3c26b;--warn-bg:#3a2b0b;--bad:#ff9d93;--bad-bg:#401a17;--good:#7fd8a2;--good-bg:#10321f;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1819;--surface:#112427;--ink:#e5f1f1;--muted:#93aeae;--line:#233a3d;--accent:#2fb9b6;--accent-ink:#062a2a;--accent-deep:#5fd6d3;--accent-soft:#12393b;--row-alt:#0f2124;--warn:#f3c26b;--warn-bg:#3a2b0b;--bad:#ff9d93;--bad-bg:#401a17;--good:#7fd8a2;--good-bg:#10321f;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
+.top h1{font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:.9rem}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+  <div>
+    <h1>Doctor Wise Commission Summary</h1>
+    <p>Upload a billing Excel file and get referral commission totals per doctor.</p>
+  </div>
+</header>
+
+<style>
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:36px 20px;border:2px dashed var(--line);border-radius:16px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.drop .big{font-size:1.1rem;font-weight:600}
+.drop .sub{color:var(--muted);font-size:.9rem;max-width:560px}
+.drop .ico{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.drop.compact{flex-direction:row;flex-wrap:wrap;justify-content:space-between;text-align:left;padding:12px 16px;gap:10px;border-width:1.5px}
+.drop.compact .big{font-size:.98rem;overflow-wrap:anywhere}
+.drop.compact .sub{display:none}
+.drop.compact .ico{display:none}
+.drop.compact .pick{display:inline-flex}
+.drop .pick{display:none}
+</style>
+<label class="drop" id="drop" for="file">
+  <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv">
+  <svg class="ico" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+  <span class="big" id="dropTitle">Drop your billing Excel file here, or click to browse</span>
+  <span class="sub" id="dropSub">Accepts .xlsx and .xls. The app finds the Amount, Referral Doctor and Doctor Referring Commission columns on its own, wherever they are. Your file is read in this browser tab and is never changed or uploaded.</span>
+  <span class="btn pick">Choose another file</span>
+</label>
+
+<style>
+.msgs{display:flex;flex-direction:column;gap:8px}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:12px;font-size:.93rem;border:1px solid transparent}
+.msg b{font-weight:700}
+.msg.ok{background:var(--good-bg);color:var(--good);border-color:color-mix(in srgb,var(--good) 25%,transparent)}
+.msg.err{background:var(--bad-bg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 25%,transparent)}
+.msg.warn{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.msg .mi{flex:none;font-weight:700;width:20px;text-align:center}
+.msg ul{margin:4px 0 0;padding-left:18px}
+</style>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+details.map{padding:0}
+details.map>summary{cursor:pointer;list-style:none;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+details.map>summary::-webkit-details-marker{display:none}
+details.map>summary .chev{transition:transform .15s;color:var(--muted)}
+details.map[open]>summary .chev{transform:rotate(180deg)}
+details.map>summary small{font-weight:400;color:var(--muted)}
+.mapbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding-top:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-weight:600;font-size:.88rem;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.field select,.field input[type=number]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--surface)}
+.badge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.badge.auto{background:var(--accent-soft);color:var(--accent-deep)}
+.badge.guess{background:var(--warn-bg);color:var(--warn)}
+.badge.missing{background:var(--bad-bg);color:var(--bad)}
+.badge.manual{background:var(--good-bg);color:var(--good)}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:.92rem}
+.check input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.check small{display:block;color:var(--muted)}
+</style>
+<details class="card map" id="mapping" hidden>
+  <summary><span>Column mapping <small id="mapSummary"></small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="mapbody">
+    <div class="mapgrid" id="mapgrid"></div>
+    <label class="check" for="fillBlank"><input type="checkbox" id="fillBlank"><span>Blank doctor cell means the same doctor as the row above<small>Needed for reports that print the doctor name once and leave the rows below it empty.</small></span></label>
+  </div>
+</details>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.cards{grid-template-columns:1fr}}
+.stat{padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .lbl{color:var(--muted);font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .val{font-size:1.6rem;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.stat .hint{color:var(--muted);font-size:.8rem}
+.stat.hl{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--surface) 70%)}
+.stat.hl .val{color:var(--accent-deep)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--accent-deep);border-bottom-color:var(--accent)}
+.tab .ct{margin-left:6px;font-size:.78rem;background:var(--accent-soft);color:var(--accent-deep);border-radius:99px;padding:1px 8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px}
+.bar .grow{flex:1 1 220px;min-width:0}
+.bar input[type=search],.bar select{min-height:40px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:var(--surface);width:100%}
+.bar .sel{flex:0 1 230px;min-width:150px}
+.bar .check{margin:0;align-items:center}
+.bar .check input{margin:0}
+.spacer{flex:1 1 0}
+.tw{overflow-x:auto;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{position:sticky;top:0;background:var(--surface);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);white-space:nowrap;z-index:1;border-bottom:2px solid var(--line)}
+tbody tr:nth-child(even){background:var(--row-alt)}
+tbody tr:hover{background:var(--accent-soft)}
+td.r,th.r{text-align:right}
+td.name{min-width:220px;font-weight:600}
+td.dim{color:var(--muted)}
+tfoot td{font-weight:700;background:var(--accent-soft);border-bottom:0;white-space:nowrap}
+tfoot tr.all td{background:var(--surface);border-top:1px solid var(--line);color:var(--muted)}
+.sortbtn{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;text-transform:inherit;letter-spacing:inherit}
+.sortbtn:hover{color:var(--accent-deep)}
+.sortbtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.cbar{display:block;height:4px;border-radius:3px;background:var(--accent);margin-top:5px;opacity:.55;min-width:0}
+.linkbtn{background:none;border:0;color:var(--accent-deep);font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
+.linkbtn:hover{text-decoration:underline}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.was{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.fillcell{color:var(--muted);font-style:italic}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.more{display:flex;justify-content:center;padding:14px}
+.exp{display:flex;gap:8px;flex-wrap:wrap}
+.scope{padding:0 14px 12px;color:var(--muted);font-size:.86rem}
+.scope b{color:var(--ink)}
+.badge.none{background:var(--row-alt);color:var(--muted);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.opt{font-weight:400;color:var(--muted)}
+.colpick{margin:0 14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.colpick>summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.88rem;color:var(--accent-deep);list-style:none;display:flex;justify-content:space-between;gap:10px;border-radius:10px}
+.colpick>summary::-webkit-details-marker{display:none}
+.colpick>summary::after{content:"\25BE";color:var(--muted)}
+.colpick[open]>summary::after{content:"\25B4"}
+.colbody{padding:4px 12px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 20px;border-top:1px solid var(--line)}
+.colbody fieldset{border:0;margin:0;padding:8px 0 0;min-width:0}
+.colbody legend{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;padding:0 0 4px}
+.cp{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:.9rem;cursor:pointer}
+.cp input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.cp.fix{color:var(--muted);cursor:default}
+.colfoot{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.82rem}
+</style>
+<section id="dash" hidden aria-label="Results">
+  <div class="cards" id="cards"></div>
+  <div style="height:16px"></div>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-sum" aria-selected="true" aria-controls="p-sum">Doctor summary<span class="ct" id="ct-sum"></span></button>
+      <button class="tab" role="tab" id="tab-pt" aria-selected="false" aria-controls="p-pt">Patient wise<span class="ct" id="ct-pt"></span></button>
+      <button class="tab" role="tab" id="tab-tx" aria-selected="false" aria-controls="p-tx">All transactions<span class="ct" id="ct-tx"></span></button>
+    </div>
+
+    <div id="p-sum" role="tabpanel" aria-labelledby="tab-sum">
+      <div class="bar">
+        <div class="grow"><input type="search" id="q" placeholder="Search doctor by name" aria-label="Search doctor by name" autocomplete="off"></div>
+        <div class="sel"><select id="docSel" aria-label="Filter by doctor"></select></div>
+        <div class="sel"><select id="sortSel" aria-label="Sort doctors">
+          <option value="comm-desc">Commission: high to low</option>
+          <option value="comm-asc">Commission: low to high</option>
+          <option value="amt-desc">Amount: high to low</option>
+          <option value="amt-asc">Amount: low to high</option>
+          <option value="tx-desc">Transactions: most first</option>
+          <option value="tx-asc">Transactions: fewest first</option>
+          <option value="name-asc">Doctor: A to Z</option>
+          <option value="name-desc">Doctor: Z to A</option>
+        </select></div>
+        <label class="check" for="posOnly"><input type="checkbox" id="posOnly"><span>Only doctors with commission</span></label>
+        <div class="exp"><button class="btn primary expbtn" type="button" data-view="sum" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><button class="btn expbtn" type="button" data-view="sum" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
+      </div>
+      <div class="scope" id="scope-sum"></div>
+      <details class="colpick" data-view="sum"><summary>Choose columns for Excel and PDF</summary><div class="colbody"></div></details>
+      <div class="tw"><table id="sumTable"></table></div>
+    </div>
+
+    <div id="p-pt" role="tabpanel" aria-labelledby="tab-pt" hidden>
+      <div class="bar" id="pBar">
+        <div class="grow"><input type="search" id="pq" placeholder="Search patient by name" aria-label="Search patient by name" autocomplete="off"></div>
+        <div class="sel"><select id="pDoc" aria-label="Filter patients by doctor"></select></div>
+        <div class="sel"><select id="pSort" aria-label="Sort patients">
+          <option value="amt-desc">Amount: high to low</option>
+          <option value="comm-desc">Commission: high to low</option>
+          <option value="tx-desc">Visits: most first</option>
+          <option value="name-asc">Patient: A to Z</option>
+          <option value="name-desc">Patient: Z to A</option>
+          <option value="amt-asc">Amount: low to high</option>
+          <option value="comm-asc">Commission: low to high</option>
+          <option value="tx-asc">Visits: fewest first</option>
+        </select></div>
+        <div class="exp"><button class="btn primary expbtn" type="button" data-view="pt" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><button class="btn expbtn" type="button" data-view="pt" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
+      </div>
+      <div class="scope" id="scope-pt"></div>
+      <details class="colpick" data-view="pt"><summary>Choose columns for Excel and PDF</summary><div class="colbody"></div></details>
+      <div class="tw" id="pWrap" style="max-height:640px;overflow:auto"><table id="ptTable"></table></div>
+      <div class="more" id="pMoreWrap" hidden><button class="btn" id="pMore" type="button"></button></div>
+      <div class="empty" id="pNone" hidden>No patient column was found in this file. Open Column mapping above and choose it under Patient.</div>
+    </div>
+
+    <div id="p-tx" role="tabpanel" aria-labelledby="tab-tx" hidden>
+      <div class="bar">
+        <div class="grow"><input type="search" id="tq" placeholder="Search any transaction detail" aria-label="Search transactions" autocomplete="off"></div>
+        <div class="sel"><select id="tDoc" aria-label="Filter transactions by doctor"></select></div>
+        <label class="check" for="tCorr"><input type="checkbox" id="tCorr"><span>Only corrected commissions</span></label>
+        <div class="exp"><button class="btn primary expbtn" type="button" data-view="tx" data-fmt="xlsx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Excel</button><button class="btn expbtn" type="button" data-view="tx" data-fmt="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>PDF</button></div>
+      </div>
+      <div class="scope" id="scope-tx"></div>
+      <details class="colpick" data-view="tx"><summary>Choose columns for Excel and PDF</summary><div class="colbody"></div></details>
+      <div class="tw" style="max-height:640px;overflow:auto"><table id="txTable"></table></div>
+      <div class="more" id="moreWrap" hidden><button class="btn" id="more" type="button"></button></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<style>
+#busy{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:50}
+#busy .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 28px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:60;max-width:90vw}
+</style>
+<div id="busy" hidden role="status" aria-live="assertive"><div class="box"><span class="spin" aria-hidden="true"></span><span id="busyText">Reading Excel file…</span></div></div>
+<div id="toast" hidden role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function norm(h){return String(h==null?'':h).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function nf(n){if(n==null||isNaN(n))return '';return Number(n).toLocaleString('en-IN',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})}
+function rs(n){return '₹'+nf(n)}
+function p100(n){return Math.round(n*100)}           /* money kept as integer paise so totals never drift */
+function fromP(p){return p/100}
+function colLetter(i){return XLSX.utils.encode_col(i)}
+function parseNum(v){
+  if(v===null||v===undefined||v==='')return null;
+  if(typeof v==='number')return isFinite(v)?v:null;
+  if(typeof v!=='string')return null;
+  var s=v.trim(); if(!s)return null; var neg=false;
+  if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+  s=s.replace(/[₹$€£,\s]|rs\.?|inr/gi,'');
+  if(/-$/.test(s)){neg=true;s=s.slice(0,-1)}
+  if(s===''||s==='-')return null;
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s))return null;
+  var n=parseFloat(s); return neg?-Math.abs(n):n;
+}
+var TOTAL_RE=/^\s*(grand\s*|sub\s*|net\s*)?totals?\s*[:\-]?\s*$/i, GRAND_RE=/grand/i;
+function blank(c){return c===null||c===undefined||String(c).trim()===''}
+
+/* ---------- column detection (header text only, position never used) ---------- */
+var COMM=/com+is+i?on|\bcomm\b|incentive/, DOCW=/\b(doctor|doctors|dr|doc|physician|consultant|referrer|referral|referring|referred|ref|refd)\b/;
+function scoreComm(h){
+  if(!h||!COMM.test(h))return 0;
+  if(DOCW.test(h))return 100;
+  return 55;
+}
+function scoreDoctor(h){
+  if(!h||COMM.test(h)||/amount|amt|fee|discount|date|time|count|no\b|number/.test(h))return 0;
+  if(/\b(referral|referring|referred|ref|refd)\b.*\b(doctor|dr|doc|physician)\b|\b(doctor|dr|doc|physician)\b.*\b(referral|referring|referred|ref|refd)\b/.test(h))return 100;
+  if(/^(referred by|referral|referrer|ref by|referral by|ref dr|ref doctor)$/.test(h))return 95;
+  if(/referred by|referral|referring|referrer/.test(h))return 80;
+  if(/^(doctor|dr|doc|physician|consultant)( name)?$|^(doctor|dr|physician|consultant) (name|details)$|^name of (the )?doctor$/.test(h))return 62;
+  if(/\b(doctor|dr|physician|consultant)\b/.test(h))return 40;
+  return 0;
+}
+var AMT_EXCL=/discount|disc\b|paid|due|balance|pending|tax|gst|cgst|sgst|refund|received|advance|outstanding|cash|card|upi|online|qty|quantity|count|rate of/;
+function scoreAmount(h){
+  if(!h||COMM.test(h)||AMT_EXCL.test(h))return 0;
+  if(/^(amount|amt)$/.test(h))return 100;
+  if(/^(bill|billed|billing|invoice|total|test|service|package) (amount|amt)$/.test(h))return 90;
+  if(/^gross (amount|amt)$/.test(h))return 82;
+  if(/^net (amount|amt)$/.test(h))return 78;
+  if(/amount|amt/.test(h))return 60;
+  if(/^(total|price|rate|bill|billed|gross|net|mrp|charges?|value|fee|fees)$/.test(h))return 40;
+  return 0;
+}
+function scorePatient(h){
+  if(!h||COMM.test(h)||/doctor|\bdr\b|amount|amt|date|\bage\b|\bsex\b|gender|mobile|phone|address|\bid\b/.test(h))return 0;
+  if(/^patient( name| info| information| details)?$|^name of (the )?patient$/.test(h))return 100;
+  if(/patient|\bpt\b/.test(h))return 80;
+  if(/^(customer|client|party|name)( name)?$/.test(h))return 50;
+  return 0;
+}
+function scoreDate(h){
+  if(!h||/birth|dob|\bdue\b|expiry/.test(h))return 0;
+  if(/^((bill|billing|invoice|reg|registration|visit|test) )?date( time)?$/.test(h))return 100;
+  if(/\bdate\b/.test(h))return 70;
+  return 0;
+}
+function scoreTest(h){
+  if(!h||COMM.test(h)||/amount|amt|date|doctor|discount/.test(h))return 0;
+  if(/\b(tests?|packages?|investigations?)\b/.test(h))return 90;
+  if(/\b(services?|procedures?|items?|particulars)\b/.test(h))return 65;
+  return 0;
+}
+var SCORERS={commission:scoreComm,doctor:scoreDoctor,amount:scoreAmount,patient:scorePatient,date:scoreDate,test:scoreTest};
+function headerScore(row){
+  var sc=0,text=0;
+  (row||[]).forEach(function(c){
+    if(typeof c==='string'&&c.trim()){
+      text++; var h=norm(c); if(c.length>45)return;
+      if(scoreComm(h)>=55||scoreDoctor(h)>=60||scoreAmount(h)>=60)sc+=3;
+      else if(/\b(date|patient|name|test|tests|sr|no|id|bill|package|packages|age|sex|mobile|phone|info|discount)\b/.test(h))sc+=1;
+    }
+  });
+  return text>=2?sc+text*0.01:0;
+}
+function findHeader(raw){
+  var best=-1,bs=0,lim=Math.min(raw.length,40);
+  for(var r=0;r<lim;r++){var s=headerScore(raw[r]);if(s>bs){bs=s;best=r}}
+  if(best>=0&&bs>=3)return best;
+  for(var r2=0;r2<lim;r2++){var n=(raw[r2]||[]).filter(function(c){return !blank(c)}).length;if(n>=2)return r2}
+  return 0;
+}
+function detectMap(raw,hr){
+  var hdr=raw[hr]||[],map={},conf={},used={},total=0;
+  FIELDS.forEach(function(f){map[f.k]=-1;conf[f.k]=f.opt?'none':'missing'});
+  ['commission','doctor','amount','patient','date','test'].forEach(function(k){
+    var opt=FIELDS.filter(function(f){return f.k===k})[0].opt,best=-1,bs=0;
+    hdr.forEach(function(c,i){if(used[i]||blank(c))return;var sc=SCORERS[k](norm(c));if(sc>bs){bs=sc;best=i}});
+    if(best<0||(opt&&bs<60))return;
+    map[k]=best;used[best]=1;conf[k]=bs>=60?'auto':'guess';if(!opt)total+=bs;
+  });
+  return {map:map,conf:conf,score:total};
+}
+
+/* ---------- state ---------- */
+var FIELDS=[{k:'amount',l:'Amount'},{k:'doctor',l:'Referral Doctor'},{k:'commission',l:'Doctor Referring Commission'},{k:'patient',l:'Patient',opt:1},{k:'date',l:'Bill Date',opt:1},{k:'test',l:'Test / Package',opt:1}];
+var REQ=FIELDS.filter(function(f){return !f.opt});
+var S={fileName:'',sheets:{},sheetName:'',hr:0,map:{},conf:{},fill:true,fillTouched:false,R:null,
+  view:{q:'',sort:'comm-desc',pos:false},xc:{},doc:'',pt:{q:'',sort:'amt-desc',limit:200},tx:{q:'',corr:false,limit:150},tab:'sum'};
+
+/* ---------- messages / busy ---------- */
+function showMsgs(list){
+  $('msgs').innerHTML=list.map(function(m){
+    var ic=m.t==='ok'?'✓':m.t==='err'?'!':'i';
+    return '<div class="msg '+m.t+'" '+(m.t==='err'?'role="alert"':'')+'><span class="mi" aria-hidden="true">'+ic+'</span><div>'+m.h+'</div></div>';
+  }).join('');
+}
+function busy(on,t){ $('busy').hidden=!on; if(t)$('busyText').textContent=t }
+var toastT; function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},3500)}
+function nextPaint(){return new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,30)})})}
+
+/* ---------- file loading ---------- */
+async function handleFile(file){
+  if(!file)return;
+  var name=file.name||'file';
+  if(!/\.(xlsx|xls|xlsm|csv)$/i.test(name)){showMsgs([{t:'err',h:'<b>'+esc(name)+'</b> is not an Excel file. Upload a .xlsx or .xls file.'}]);return}
+  if(file.size===0){showMsgs([{t:'err',h:'<b>'+esc(name)+'</b> is empty (0 KB). Pick the file again or export it again from your billing software.'}]);return}
+  if(file.size>40*1024*1024){showMsgs([{t:'err',h:'<b>'+esc(name)+'</b> is larger than 40 MB. Split the report into smaller date ranges and upload them one at a time.'}]);return}
+  busy(true,'Reading Excel file…'); await nextPaint();
+  try{
+    var buf=await file.arrayBuffer(), wb;
+    try{wb=XLSX.read(buf,{type:'array'})}
+    catch(e){
+      var pw=/password|encrypt/i.test(String(e&&e.message));
+      showMsgs([{t:'err',h:pw?'<b>'+esc(name)+'</b> is password protected. Remove the password in Excel, save, and upload it again.':'<b>'+esc(name)+'</b> could not be read. The file may be damaged or not a real Excel file. Open it in Excel, save it as .xlsx, and try again.'}]);
+      return;
+    }
+    var sheets={},order=[];
+    wb.SheetNames.forEach(function(sn){
+      var ws=wb.Sheets[sn]; if(!ws||!ws['!ref'])return;
+      var rng=XLSX.utils.decode_range(ws['!ref']);
+      var raw=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true});
+      var fmt=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:null,blankrows:true});
+      if(!raw.some(function(r){return r.some(function(c){return !blank(c)})}))return;
+      sheets[sn]={raw:raw,fmt:fmt,rowOff:rng.s.r,colOff:rng.s.c,merges:ws['!merges']||[]};
+      order.push(sn);
+    });
+    if(!order.length){showMsgs([{t:'err',h:'<b>'+esc(name)+'</b> has no data in any sheet. Check that you picked the right file.'}]);return}
+    var bestSn=order[0],bestSc=-1;
+    order.forEach(function(sn){var sh=sheets[sn];var hr=findHeader(sh.raw);var d=detectMap(sh.raw,hr);var sc=d.score*1000+Math.min(sh.raw.length,999);if(sc>bestSc){bestSc=sc;bestSn=sn}});
+    S.fileName=name;S.sheets=sheets;S.order=order;S.view={q:'',sort:'comm-desc',pos:false};S.xc={};S.doc='';S.pt={q:'',sort:'amt-desc',limit:200};S.tx={q:'',corr:false,limit:150};
+    useSheet(bestSn);
+    var d=$('drop');d.classList.add('compact');$('dropTitle').textContent=name;
+    await nextPaint();
+    process(true);
+  }catch(e){
+    showMsgs([{t:'err',h:'Something went wrong while processing <b>'+esc(name)+'</b>. '+esc(e&&e.message||'')+' Try saving the file again as .xlsx.'}]);
+    console.error(e);
+  }finally{busy(false)}
+}
+function useSheet(sn){
+  S.sheetName=sn;var sh=S.sheets[sn];
+  S.hr=findHeader(sh.raw);redetect();
+}
+function redetect(){
+  var sh=S.sheets[S.sheetName],d=detectMap(sh.raw,S.hr);S.map=d.map;S.conf=d.conf;S.fillTouched=false;S.fill=guessFill();
+}
+function guessFill(){
+  var sh=S.sheets[S.sheetName];
+  for(var r=S.hr+1;r<sh.raw.length;r++){if((sh.raw[r]||[]).some(function(c){return typeof c==='string'&&TOTAL_RE.test(c)}))return true}
+  var dc=S.map.doctor;
+  if(dc>=0&&sh.merges.some(function(m){return m.s.r-sh.rowOff>S.hr&&m.e.r>m.s.r&&m.s.c-sh.colOff<=dc&&m.e.c-sh.colOff>=dc}))return true;
+  return false;
+}
+
+/* ---------- core calculation ---------- */
+function analyze(){
+  var sh=S.sheets[S.sheetName],raw=sh.raw,fmt=sh.fmt,m=S.map;
+  var o={tx:[],totalRows:0,ignored:0,filled:0,noDoctor:0,negCount:0,negPaise:0,badAmt:0,badComm:0,subs:[],grands:[]};
+  var last=null,sumAmtP=0,sumOrigP=0;
+  for(var r=S.hr+1;r<raw.length;r++){
+    var row=raw[r]||[];
+    if(row.every(blank))continue;
+    var isTot=row.some(function(c){return typeof c==='string'&&TOTAL_RE.test(c)});
+    var amt=parseNum(row[m.amount]),com=parseNum(row[m.commission]);
+    if(isTot){
+      o.totalRows++;
+      var isG=row.some(function(c){return typeof c==='string'&&TOTAL_RE.test(c)&&GRAND_RE.test(c)});
+      (isG?o.grands:o.subs).push({a:amt,c:com});
+      if(!isG)last=null;
+      continue;
+    }
+    if(amt===null&&com===null){o.ignored++;continue}
+    if(amt===null&&!blank(row[m.amount]))o.badAmt++;
+    if(com===null&&!blank(row[m.commission]))o.badComm++;
+    var dv=row[m.doctor],name='',filled=false;
+    if(!blank(dv)){name=String(dv).replace(/\s+/g,' ').trim();last=name}
+    else if(S.fill&&last){name=last;filled=true;o.filled++}
+    else{name='(No Doctor)';o.noDoctor++}
+    var key=name.replace(/[. ]/g,' ').replace(/\s+/g,' ').trim().toUpperCase();
+    var corrected=com!==null&&com<0;
+    var final=com!==null&&com>0?com:0;
+    if(corrected){o.negCount++;o.negPaise+=p100(com)}
+    var cells=fmt[r]||[];
+    var pn=m.patient>=0?(!blank(row[m.patient])?String(row[m.patient]).replace(/\s+/g,' ').trim():'(No Patient Name)'):'';
+    var tx={row:r+sh.rowOff+1,doctor:name,key:key,filled:filled,amount:amt||0,orig:com,final:final,corrected:corrected,cells:cells,raw:row,
+      patient:pn,pkey:pn.replace(/[. ]/g,' ').replace(/\s+/g,' ').trim().toUpperCase(),
+      date:m.date>=0&&cells[m.date]!=null?String(cells[m.date]).trim():'',test:m.test>=0&&cells[m.test]!=null?String(cells[m.test]).trim():''};
+    tx.search=(name+' '+cells.join(' ')).toLowerCase();
+    o.tx.push(tx);
+    sumAmtP+=p100(tx.amount);sumOrigP+=p100(com||0);
+  }
+  var map=new Map();
+  o.tx.forEach(function(t){
+    var d=map.get(t.key);if(!d){d={key:t.key,name:t.doctor,n:0,a:0,c:0,o:0};map.set(t.key,d)}
+    d.n++;d.a+=p100(t.amount);d.c+=p100(t.final);d.o+=p100(t.orig||0);
+  });
+  o.docs=Array.from(map.values());
+  o.totA=o.docs.reduce(function(s,d){return s+d.a},0);
+  o.totC=o.docs.reduce(function(s,d){return s+d.c},0);
+  o.totO=o.docs.reduce(function(s,d){return s+d.o},0);
+  o.totN=o.tx.length;
+  o.patientCount=m.patient>=0?new Set(o.tx.map(function(t){return t.pkey})).size:0;
+  o.realDocs=o.docs.filter(function(d){return d.key!=='(NO DOCTOR)'}).length;
+  /* reconcile with the file's own subtotal rows */
+  var ref=o.subs.length?o.subs:(o.grands.length?[o.grands[o.grands.length-1]]:[]);
+  if(ref.length){
+    var ea=0,ec=0,hasA=false,hasC=false;
+    ref.forEach(function(x){if(x.a!==null){ea+=p100(x.a);hasA=true}if(x.c!==null){ec+=p100(x.c);hasC=true}});
+    o.rec={kind:o.subs.length?'subtotal':'grand',okA:!hasA||ea===sumAmtP,okC:!hasC||ec===sumOrigP,ea:fromP(ea),ec:fromP(ec),ga:fromP(sumAmtP),gc:fromP(sumOrigP),hasA:hasA,hasC:hasC};
+  }
+  /* visible columns for the transaction table */
+  var width=0;raw.forEach(function(r){if(r&&r.length>width)width=r.length});
+  var hdr=fmt[S.hr]||[];o.cols=[];
+  for(var c=0;c<width;c++){
+    var has=!blank(hdr[c]);
+    if(!has){for(var i=0;i<o.tx.length;i++){if(!blank(o.tx[i].raw[c])){has=true;break}}}
+    if(!has)continue;
+    var nn=0,tt=0;
+    for(var j=0;j<o.tx.length&&j<400;j++){var v=o.tx[j].raw[c];if(blank(v))continue;tt++;if(typeof v==='number')nn++}
+    o.cols.push({i:c,label:blank(hdr[c])?'Column '+colLetter(c+sh.colOff):String(hdr[c]).trim(),num:tt>0&&nn/tt>=0.8});
+  }
+  return o;
+}
+
+/* ---------- processing + rendering ---------- */
+function process(fresh){
+  var sh=S.sheets[S.sheetName],raw=sh.raw;
+  var missing=REQ.filter(function(f){return S.map[f.k]==null||S.map[f.k]<0});
+  var msgs=[];
+  if(missing.length===3&&(raw[S.hr]||[]).filter(function(c){return !blank(c)}).length<2){
+    S.R=null;$('dash').hidden=true;$('mapping').hidden=true;
+    showMsgs([{t:'err',h:'<b>'+esc(S.fileName)+'</b> does not contain a table of billing data. Check that it is the right file and that it is a real Excel workbook, then upload it again.'}]);return;
+  }
+  renderMapping(missing.length>0||FIELDS.some(function(f){return S.conf[f.k]==='guess'}));
+  if(missing.length){
+    S.R=null;$('dash').hidden=true;
+    msgs.push({t:'err',h:'<b>Could not identify: '+missing.map(function(f){return esc(f.l)}).join(', ')+'.</b> Pick the matching column for '+(missing.length>1?'each one':'it')+' under Column mapping below. The headers found in your file are listed there.'});
+    showMsgs(msgs);return;
+  }
+  var R=analyze();S.R=R;
+  if(!R.tx.length){
+    $('dash').hidden=true;
+    showMsgs([{t:'err',h:'<b>No transaction rows found.</b> With the current mapping, no row has a numeric Amount or Commission. Check the column mapping and the header row number below.'}]);
+    renderMapping(true);return;
+  }
+  var warn=FIELDS.filter(function(f){return S.conf[f.k]==='guess'});
+  msgs.push({t:'ok',h:'<b>'+esc(S.fileName)+'</b> processed. Sheet “'+esc(S.sheetName)+'”, header on row '+(S.hr+sh.rowOff+1)+', <b>'+R.totN.toLocaleString('en-IN')+'</b> transactions for <b>'+R.realDocs.toLocaleString('en-IN')+'</b> doctors. Your original file was not changed.'});
+  var notes=[];
+  notes.push('<b>'+R.negCount.toLocaleString('en-IN')+'</b> negative commission'+(R.negCount===1?'':'s')+' set to 0'+(R.negCount?' (they added up to '+rs(fromP(R.negPaise))+')':'')+'.');
+  if(R.totalRows)notes.push('<b>'+R.totalRows+'</b> subtotal/total row'+(R.totalRows===1?'':'s')+' in the file ignored so nothing is counted twice.');
+  if(R.filled)notes.push('<b>'+R.filled+'</b> blank doctor cell'+(R.filled===1?'':'s')+' filled with the doctor from the row above.');
+  if(S.map.patient<0)notes.push('No patient column was found, so the Patient wise view is unavailable. Choose one under Column mapping.');
+  if(R.ignored)notes.push(R.ignored+' other row'+(R.ignored===1?'':'s')+' without a numeric Amount or Commission skipped.');
+  if(R.badAmt||R.badComm)notes.push('Some cells were not numbers and counted as 0 ('+R.badAmt+' in Amount, '+R.badComm+' in Commission).');
+  if(msgs.length)msgs[0].h+='<ul>'+notes.map(function(n){return '<li>'+n+'</li>'}).join('')+'</ul>';
+  if(R.rec){
+    var bad=(!R.rec.okA)||(!R.rec.okC),label=R.rec.kind==='subtotal'?'subtotals':'grand total';
+    if(!bad)msgs.push({t:'ok',h:'<b>Cross-check passed.</b> Amount and original commission totals match the '+label+' printed in your file ('+rs(R.rec.ga)+' and '+rs(R.rec.gc)+').'});
+    else msgs.push({t:'warn',h:'<b>Cross-check mismatch.</b> The file’s own '+label+' show '+(R.rec.hasA?'Amount '+rs(R.rec.ea):'')+(R.rec.hasA&&R.rec.hasC?' and ':'')+(R.rec.hasC?'commission '+rs(R.rec.ec):'')+', but the rows add up to Amount '+rs(R.rec.ga)+' and commission '+rs(R.rec.gc)+'. Check the column mapping, or the file may have rows this app cannot read.'});
+  }
+  if(R.noDoctor)msgs.push({t:'warn',h:'<b>'+R.noDoctor+' row'+(R.noDoctor===1?' has':'s have')+' no doctor</b> and '+(R.noDoctor===1?'is':'are')+' listed under “(No Doctor)”. If a blank cell means “same doctor as above” in this report, tick that option under Column mapping.'});
+  if(warn.length)msgs.push({t:'warn',h:'<b>Please verify the column match.</b> '+warn.map(function(f){return esc(f.l)}).join(', ')+' '+(warn.length>1?'were':'was')+' matched from a loosely similar header. Confirm it under Column mapping.'});
+  showMsgs(msgs);
+  $('dash').hidden=false;
+  fillDocSelects();renderCards();renderSummary();renderPatients();renderTx();renderPickers();
+  $('ct-sum').textContent=R.docs.length;$('ct-tx').textContent=R.totN;$('ct-pt').textContent=R.patientCount||'';
+}
+
+function renderMapping(open){
+  var sh=S.sheets[S.sheetName],hdr=sh.fmt[S.hr]||[],box=$('mapping');
+  box.hidden=false;
+  var optsHtml=function(sel,opt){
+    var h='<option value="-1">'+(opt?'Not used':'Select column…')+'</option>';
+    var width=0;sh.raw.forEach(function(r){if(r&&r.length>width)width=r.length});
+    for(var c=0;c<width;c++){
+      var t=blank(hdr[c])?'':String(hdr[c]).trim();
+      var any=t!==''; if(!any)continue;
+      h+='<option value="'+c+'"'+(c===sel?' selected':'')+'>'+colLetter(c+sh.colOff)+' · '+esc(t)+'</option>';
+    }
+    return h;
+  };
+  var html='';
+  if(S.order.length>1){
+    html+='<div class="field"><label for="sheetSel">Sheet</label><select id="sheetSel">'+S.order.map(function(sn){return '<option value="'+esc(sn)+'"'+(sn===S.sheetName?' selected':'')+'>'+esc(sn)+'</option>'}).join('')+'</select></div>';
+  }
+  html+='<div class="field"><label for="hrIn">Header row number</label><input type="number" id="hrIn" min="1" max="'+(sh.raw.length+sh.rowOff)+'" value="'+(S.hr+sh.rowOff+1)+'"></div>';
+  FIELDS.forEach(function(f){
+    var cf=S.conf[f.k]||(f.opt?'none':'missing'),txt={auto:'Auto-detected',guess:'Best guess',missing:'Not found',manual:'Set by you',none:'Not used'}[cf];
+    html+='<div class="field"><label for="map-'+f.k+'"><span>'+esc(f.l)+(f.opt?' <span class="opt">(optional)</span>':'')+'</span> <span class="badge '+cf+'">'+txt+'</span></label><select id="map-'+f.k+'" data-k="'+f.k+'">'+optsHtml(S.map[f.k],f.opt)+'</select></div>';
+  });
+  $('mapgrid').innerHTML=html;
+  $('fillBlank').checked=S.fill;
+  var ok=REQ.every(function(f){return S.map[f.k]>=0});
+  $('mapSummary').textContent=ok?'· '+REQ.map(function(f){return f.l.replace('Doctor Referring Commission','Commission')+': column '+colLetter(S.map[f.k]+sh.colOff)}).join(', '):'· needs your input';
+  box.open=!!open;
+}
+
+function renderCards(){
+  var R=S.R;
+  var cards=[
+    {l:'Total doctors',v:R.realDocs.toLocaleString('en-IN'),h:R.docs.length!==R.realDocs?'plus rows with no doctor':''},
+    {l:'Total amount',v:rs(fromP(R.totA)),h:'billed across all rows'},
+    {l:'Total referral commission',v:rs(fromP(R.totC)),h:'negatives counted as 0',hl:1},
+    {l:'Total transactions',v:R.totN.toLocaleString('en-IN'),h:R.negCount+' commission'+(R.negCount===1?'':'s')+' corrected'}
+  ];
+  $('cards').innerHTML=cards.map(function(c){return '<div class="card stat'+(c.hl?' hl':'')+'"><span class="lbl">'+c.l+'</span><span class="val num">'+esc(c.v)+'</span><span class="hint">'+esc(c.h)+'</span></div>'}).join('');
+}
+function fillDocSelects(){
+  var R=S.R,docs=R.docs.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  var h='<option value="">All doctors ('+docs.length+')</option>'+docs.map(function(d){return '<option value="'+esc(d.key)+'">'+esc(d.name)+'</option>'}).join('');
+  $('docSel').innerHTML=h;$('pDoc').innerHTML=h;$('tDoc').innerHTML=h;
+  $('docSel').value=S.doc;$('pDoc').value=S.doc;$('tDoc').value=S.doc;$('pq').value=S.pt.q;$('pSort').value=S.pt.sort;$('q').value=S.view.q;$('sortSel').value=S.view.sort;$('posOnly').checked=S.view.pos;
+  $('tq').value=S.tx.q;$('tCorr').checked=S.tx.corr;
+}
+
+var SORTS={
+  'comm-desc':function(a,b){return b.c-a.c||a.name.localeCompare(b.name)},
+  'comm-asc':function(a,b){return a.c-b.c||a.name.localeCompare(b.name)},
+  'amt-desc':function(a,b){return b.a-a.a||a.name.localeCompare(b.name)},
+  'amt-asc':function(a,b){return a.a-b.a||a.name.localeCompare(b.name)},
+  'tx-desc':function(a,b){return b.n-a.n||a.name.localeCompare(b.name)},
+  'tx-asc':function(a,b){return a.n-b.n||a.name.localeCompare(b.name)},
+  'name-asc':function(a,b){return a.name.localeCompare(b.name)},
+  'name-desc':function(a,b){return b.name.localeCompare(a.name)}
+};
+function sortedDocs(){return S.R.docs.slice().sort(SORTS[S.view.sort])}
+function shownDocs(){
+  var q=S.view.q.trim().toLowerCase();
+  return sortedDocs().filter(function(d){
+    return (!S.doc||d.key===S.doc)&&(!q||d.name.toLowerCase().indexOf(q)>=0)&&(!S.view.pos||d.c>0);
+  });
+}
+function renderSummary(){
+  var R=S.R,rows=shownDocs();
+  var max=rows.reduce(function(m,d){return Math.max(m,d.c)},0);
+  var s=S.view.sort.split('-'),fam=s[0],dir=s[1];
+  function th(label,f,cls){
+    var act=fam===f,asc=act&&dir==='asc';
+    return '<th class="'+cls+'" aria-sort="'+(act?(asc?'ascending':'descending'):'none')+'"><button class="sortbtn" type="button" data-sort="'+f+'">'+label+'<span aria-hidden="true">'+(act?(asc?'▲':'▼'):'')+'</span></button></th>';
+  }
+  var h='<thead><tr><th class="r">#</th>'+th('Doctor name','name','')+th('Transactions','tx','r')+th('Total amount','amt','r')+'<th class="r">Original commission</th>'+th('Total commission','comm','r')+'<th></th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="7" class="empty">No doctors match your search or filter.</td></tr>';
+  rows.forEach(function(d,i){
+    var w=max>0?Math.round(d.c/max*100):0;
+    h+='<tr><td class="r dim num">'+(i+1)+'</td><td class="name">'+esc(d.name)+'</td><td class="r num">'+d.n.toLocaleString('en-IN')+'</td><td class="r num">'+nf(fromP(d.a))+'</td><td class="r num dim">'+nf(fromP(d.o))+'</td><td class="r num" style="min-width:150px"><b>'+nf(fromP(d.c))+'</b><span class="cbar" style="width:'+w+'%"></span></td><td><button class="linkbtn" type="button" data-view="'+esc(d.key)+'">View rows</button></td></tr>';
+  });
+  h+='</tbody><tfoot>';
+  var tn=0,ta=0,tc=0,to=0;rows.forEach(function(d){tn+=d.n;ta+=d.a;tc+=d.c;to+=d.o});
+  var filtered=rows.length!==R.docs.length;
+  h+='<tr><td></td><td>'+(filtered?'Total of '+rows.length+' shown':'Grand total')+' ('+rows.length+' doctor'+(rows.length===1?'':'s')+')</td><td class="r num">'+tn.toLocaleString('en-IN')+'</td><td class="r num">'+nf(fromP(ta))+'</td><td class="r num">'+nf(fromP(to))+'</td><td class="r num">'+nf(fromP(tc))+'</td><td></td></tr>';
+  if(filtered)h+='<tr class="all"><td></td><td>Grand total, all doctors ('+R.docs.length+')</td><td class="r num">'+R.totN.toLocaleString('en-IN')+'</td><td class="r num">'+nf(fromP(R.totA))+'</td><td class="r num">'+nf(fromP(R.totO))+'</td><td class="r num">'+nf(fromP(R.totC))+'</td><td></td></tr>';
+  h+='</tfoot>';
+  $('sumTable').innerHTML=h;
+  updateScope('sum');
+}
+function filteredTx(){
+  var q=S.tx.q.trim().toLowerCase();
+  return S.R.tx.filter(function(t){return (!S.doc||t.key===S.doc)&&(!S.tx.corr||t.corrected)&&(!q||t.search.indexOf(q)>=0)});
+}
+function renderTx(){
+  var R=S.R,m=S.map,rows=filteredTx(),show=rows.slice(0,S.tx.limit);
+  var h='<thead><tr><th class="r">Row</th>';
+  R.cols.forEach(function(c){
+    var tag=c.i===m.amount?'amount':c.i===m.doctor?'doctor':c.i===m.commission?'commission':'';
+    h+='<th class="'+(c.num?'r':'')+'">'+esc(c.label)+(tag?' <span class="badge auto" style="text-transform:none;letter-spacing:0">'+(tag==='commission'?'original':tag)+'</span>':'')+'</th>';
+  });
+  h+='<th class="r">Final commission</th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="'+(R.cols.length+2)+'" class="empty">No transactions match your search or filter.</td></tr>';
+  show.forEach(function(t){
+    h+='<tr><td class="r dim num">'+t.row+'</td>';
+    R.cols.forEach(function(c){
+      var v=t.cells[c.i];
+      if(c.i===m.doctor){h+='<td class="name'+(t.filled?' fillcell':'')+'"'+(t.filled?' title="Blank in the file. Taken from the row above."':'')+'>'+esc(t.doctor)+'</td>'}
+      else if(c.i===m.commission){var n=parseNum(t.raw[c.i]);h+='<td class="r num'+(t.corrected?' was':'')+'">'+(n===null?'':nf(n))+'</td>'}
+      else if(c.i===m.amount){var a=parseNum(t.raw[c.i]);h+='<td class="r num">'+(a===null?esc(v):nf(a))+'</td>'}
+      else h+='<td class="'+(c.num?'r num':'')+'">'+esc(v)+'</td>';
+    });
+    h+='<td class="r num"><b>'+nf(t.final)+'</b>'+(t.corrected?' <span class="chip" title="Negative in the file, counted as 0">was negative</span>':'')+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td></td>';
+  var ta=0,to=0,tf=0;rows.forEach(function(t){ta+=p100(t.amount);to+=p100(t.orig||0);tf+=p100(t.final)});
+  R.cols.forEach(function(c,idx){
+    if(idx===0)h+='<td>Total of '+rows.length.toLocaleString('en-IN')+' row'+(rows.length===1?'':'s')+'</td>';
+    else if(c.i===m.amount)h+='<td class="r num">'+nf(fromP(ta))+'</td>';
+    else if(c.i===m.commission)h+='<td class="r num">'+nf(fromP(to))+'</td>';
+    else h+='<td></td>';
+  });
+  h+='<td class="r num">'+nf(fromP(tf))+'</td></tr></tfoot>';
+  $('txTable').innerHTML=h;
+  var rem=rows.length-show.length;
+  $('moreWrap').hidden=rem<=0;
+  if(rem>0)$('more').textContent='Show '+Math.min(rem,150)+' more ('+rem.toLocaleString('en-IN')+' remaining)';
+  updateScope('tx');
+}
+
+/* ---------- patient view + export scope ---------- */
+function aggBy(list,keyf,namef){
+  var map=new Map();
+  list.forEach(function(t){
+    var k=keyf(t),d=map.get(k);
+    if(!d){d={key:k,name:namef(t),n:0,a:0,c:0,o:0,docs:new Set()};map.set(k,d)}
+    d.n++;d.a+=p100(t.amount);d.c+=p100(t.final);d.o+=p100(t.orig||0);d.docs.add(t.doctor);
+  });
+  return Array.from(map.values());
+}
+function patientScopeTx(){
+  var q=S.pt.q.trim().toLowerCase();
+  return S.R.tx.filter(function(t){return (!S.doc||t.key===S.doc)&&(!q||t.patient.toLowerCase().indexOf(q)>=0)});
+}
+function scopeTx(view){
+  if(view==='pt')return patientScopeTx();
+  if(view==='tx')return filteredTx();
+  var keys=new Set(shownDocs().map(function(d){return d.key}));
+  return S.R.tx.filter(function(t){return keys.has(t.key)});
+}
+function docLabel(tx){var ks=new Set(tx.map(function(t){return t.key}));return ks.size===1?tx[0].doctor:null}
+function updateScope(view){
+  if(!S.R)return;
+  var tx=scopeTx(view),one=docLabel(tx),a=0,c=0;
+  tx.forEach(function(t){a+=p100(t.amount);c+=p100(t.final)});
+  var n=new Set(tx.map(function(t){return t.key})).size;
+  var who=one?'Doctor <b>'+esc(one)+'</b>':(n===S.R.docs.length?'All doctors':'<b>'+n+'</b> doctors');
+  $('scope-'+view).innerHTML='Excel and PDF will include: '+who+', <b>'+tx.length.toLocaleString('en-IN')+'</b> transactions, amount <b>'+rs(fromP(a))+'</b>, commission <b>'+rs(fromP(c))+'</b>.';
+  Array.prototype.forEach.call(document.querySelectorAll('.expbtn[data-view="'+view+'"]'),function(b){b.disabled=!tx.length});
+}
+function renderPatients(){
+  var has=S.map.patient>=0;
+  ['pBar','scope-pt','pWrap'].forEach(function(id){$(id).hidden=!has});
+  $('pNone').hidden=has;$('pMoreWrap').hidden=true;
+  if(!has)return;
+  var tx=patientScopeTx(),rows=aggBy(tx,function(t){return t.pkey},function(t){return t.patient}).sort(SORTS[S.pt.sort]);
+  var show=rows.slice(0,S.pt.limit),ta=0,tc=0,tn=0,to=0;
+  rows.forEach(function(d){ta+=d.a;tc+=d.c;tn+=d.n;to+=d.o});
+  var h='<thead><tr><th class="r">#</th><th>Patient</th><th>Referral doctor</th><th class="r">Visits</th><th class="r">Total amount</th><th class="r">Original commission</th><th class="r">Total commission</th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="7" class="empty">No patients match your search or filter.</td></tr>';
+  show.forEach(function(d,i){
+    h+='<tr><td class="r dim num">'+(i+1)+'</td><td class="name">'+esc(d.name)+'</td><td class="dim">'+esc(Array.from(d.docs).join('; '))+'</td><td class="r num">'+d.n+'</td><td class="r num">'+nf(fromP(d.a))+'</td><td class="r num dim">'+nf(fromP(d.o))+'</td><td class="r num"><b>'+nf(fromP(d.c))+'</b></td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td></td><td>Grand total ('+rows.length.toLocaleString('en-IN')+' patient'+(rows.length===1?'':'s')+')</td><td></td><td class="r num">'+tn.toLocaleString('en-IN')+'</td><td class="r num">'+nf(fromP(ta))+'</td><td class="r num">'+nf(fromP(to))+'</td><td class="r num">'+nf(fromP(tc))+'</td></tr></tfoot>';
+  $('ptTable').innerHTML=h;
+  var rem=rows.length-show.length;$('pMoreWrap').hidden=rem<=0;
+  if(rem>0)$('pMore').textContent='Show '+Math.min(rem,200)+' more ('+rem.toLocaleString('en-IN')+' remaining)';
+  updateScope('pt');
+}
+
+/* ---------- export (Excel + PDF) with column choice ---------- */
+var ORIG='Original commission (as in file)',FINAL='Final commission (negatives as 0)';
+function colDefs(kind){
+  var m=S.map;
+  if(kind==='doc')return [
+    {id:'n',label:'Total transactions',pl:'Transactions',on:1,num:1,sum:'int',v:function(d){return d.n}},
+    {id:'amt',label:'Total amount',pl:'Amount (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.a/100}},
+    {id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.o/100}},
+    {id:'final',label:FINAL,pl:'Final commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.c/100}}];
+  if(kind==='pt')return [
+    {id:'doctor',label:'Referral doctor',pl:'Referral doctor',on:1,v:function(d){return Array.from(d.docs).join('; ')}},
+    {id:'n',label:'Visits',pl:'Visits',on:1,num:1,sum:'int',v:function(d){return d.n}},
+    {id:'amt',label:'Total amount',pl:'Amount (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.a/100}},
+    {id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.o/100}},
+    {id:'final',label:FINAL,pl:'Final commission (Rs.)',on:1,num:1,sum:'money',v:function(d){return d.c/100}}];
+  var a=[{id:'row',label:'Row in file',pl:'Row',on:0,num:1,v:function(t){return t.row}}];
+  if(m.date>=0)a.push({id:'date',label:'Date',pl:'Date',on:1,v:function(t){return t.date}});
+  if(m.patient>=0)a.push({id:'patient',label:'Patient',pl:'Patient',on:1,v:function(t){return t.patient}});
+  if(m.test>=0)a.push({id:'test',label:'Test / Package',pl:'Test / Package',on:1,v:function(t){return t.test}});
+  var mapped=[m.amount,m.doctor,m.commission,m.patient,m.date,m.test];
+  S.R.cols.forEach(function(c){
+    if(mapped.indexOf(c.i)>=0)return;
+    a.push({id:'x'+c.i,label:c.label+' (from file)',pl:c.label,on:0,num:c.num,v:function(t){var r=t.raw[c.i];return typeof r==='number'?r:(t.cells[c.i]==null?'':String(t.cells[c.i]))}});
+  });
+  a.push({id:'doctor',label:'Referral doctor',pl:'Referral doctor',on:1,v:function(t){return t.doctor}});
+  a.push({id:'amount',label:'Amount',pl:'Amount (Rs.)',on:1,num:1,sum:'money',v:function(t){return t.amount}});
+  a.push({id:'orig',label:ORIG,pl:'Original commission (Rs.)',on:1,num:1,sum:'money',v:function(t){return t.orig===null?'':t.orig}});
+  a.push({id:'final',label:FINAL,pl:'Final commission (Rs.)',on:1,num:1,sum:'money',v:function(t){return t.final}});
+  return a;
+}
+function isOn(kind,c){var st=S.xc[kind]||(S.xc[kind]={});if(st[c.id]===undefined)st[c.id]=!!c.on;return st[c.id]}
+function selCols(kind){return colDefs(kind).filter(function(c){return isOn(kind,c)})}
+function itemsFor(kind,tx,view){
+  if(kind==='doc')return aggBy(tx,function(t){return t.key},function(t){return t.doctor}).sort(SORTS[S.view.sort]);
+  if(kind==='pt')return aggBy(tx,function(t){return t.pkey},function(t){return t.patient}).sort(SORTS[view==='pt'?S.pt.sort:'amt-desc']);
+  return tx;
+}
+function renderPickers(){
+  var titles={doc:'Doctor summary',pt:'Patient wise',tx:'Transactions'};
+  var kinds=S.map.patient>=0?['doc','pt','tx']:['doc','tx'];
+  Array.prototype.forEach.call(document.querySelectorAll('.colpick'),function(box){
+    var v=box.getAttribute('data-view'),first=v==='pt'?'pt':v==='tx'?'tx':'doc';
+    var order=kinds.slice().sort(function(a,b){return (a===first?-1:0)-(b===first?-1:0)});
+    var h=order.map(function(k){
+      var fixed=k==='doc'?'Doctor name':k==='pt'?'Patient name':'';
+      return '<fieldset><legend>'+titles[k]+' table</legend>'+(fixed?'<label class="cp fix"><input type="checkbox" checked disabled><span>'+fixed+' (always included)</span></label>':'')+
+        colDefs(k).map(function(c){return '<label class="cp"><input type="checkbox" data-g="'+k+'" data-id="'+esc(c.id)+'"'+(isOn(k,c)?' checked':'')+'><span>'+esc(c.label)+'</span></label>'}).join('')+'</fieldset>';
+    }).join('');
+    h+='<div class="colfoot"><span>Each table is a sheet in Excel. The PDF uses the table shown for the tab you export from.</span><button type="button" class="linkbtn" data-reset="1">Reset columns</button></div>';
+    box.querySelector('.colbody').innerHTML=h;
+  });
+}
+function mkSheet(head,rows,o){
+  var aoa=[head].concat(rows),n=aoa.length,tot=head.map(function(){return ''});
+  tot[o.label]='Grand Total';aoa.push(tot);
+  var ws=XLSX.utils.aoa_to_sheet(aoa);
+  Object.keys(o.sum).forEach(function(ci){
+    var L=colLetter(+ci),z=o.sum[ci],sum=0;
+    rows.forEach(function(r){sum+=z==='#,##0'?(Number(r[ci])||0)*100:p100(Number(r[ci])||0)});
+    for(var r=2;r<=n;r++){var c=ws[L+r];if(c&&c.t==='n')c.z=z}
+    ws[L+(n+1)]={t:'n',f:'SUM('+L+'2:'+L+n+')',v:sum/100,z:z};
+  });
+  ws['!cols']=o.w.map(function(x){return{wch:x}});
+  return ws;
+}
+function buildWorkbook(view){
+  var tx=scopeTx(view),wb=XLSX.utils.book_new(),sheets={};
+  [['doc','Doctor Summary'],['pt','Patient wise'],['tx','Transactions']].forEach(function(x){
+    var kind=x[0];if(kind==='pt'&&S.map.patient<0)return;
+    var cols=selCols(kind),items=itemsFor(kind,tx,view);
+    var fixed=kind==='doc'?'Doctor Name':kind==='pt'?'Patient':null,base=fixed?2:1;
+    var head=['Sr. No.'],w=[7];
+    if(fixed){head.push(fixed);w.push(kind==='doc'?44:34)}
+    var sum={},label=fixed?1:0,labelSet=!!fixed;
+    cols.forEach(function(c,i){
+      head.push(c.label);
+      w.push(c.sum?Math.max(16,Math.min(c.label.length+2,34)):(c.id==='doctor'||c.id==='test'||c.id==='patient'?34:Math.max(12,Math.min(c.label.length+2,22))));
+      if(c.sum)sum[base+i]=c.sum==='int'?'#,##0':'#,##0.00';
+      else if(!labelSet){label=base+i;labelSet=true}
+    });
+    var rows=items.map(function(it,i){var r=[i+1];if(fixed)r.push(it.name);cols.forEach(function(c){r.push(c.v(it))});return r});
+    sheets[kind]=mkSheet(head,rows,{label:label,sum:sum,w:w});
+  });
+  var order=view==='pt'?['pt','doc','tx']:view==='tx'?['tx','doc','pt']:['doc','pt','tx'];
+  var names={doc:'Doctor Summary',pt:'Patient wise',tx:'Transactions'};
+  order.forEach(function(k){if(sheets[k])XLSX.utils.book_append_sheet(wb,sheets[k],names[k])});
+  return wb;
+}
+function pdfText(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7E -ÿ]/g,'?')}
+function buildPdf(view){
+  var J=window.jspdf&&window.jspdf.jsPDF;
+  if(!J)throw new Error('The PDF library did not load. Check your internet connection and reload the page.');
+  var tx=scopeTx(view),one=docLabel(tx),multi=!one;
+  var kind=view==='pt'?'pt':(view==='sum'&&multi?'doc':'tx');
+  var cols=selCols(kind).filter(function(c){return !(c.id==='doctor'&&!multi&&kind!=='doc')});
+  if(kind==='tx'&&!cols.length)throw new Error('Choose at least one column for the transactions table.');
+  var items=itemsFor(kind,tx,view),fixed=kind==='doc'?'Referral doctor':kind==='pt'?'Patient':null,base=fixed?2:1;
+  var head=['#'].concat(fixed?[fixed]:[]).concat(cols.map(function(c){return c.pl}));
+  var hasFinal=cols.some(function(c){return c.id==='final'}),hasOrig=cols.some(function(c){return c.id==='orig'});
+  var body=items.map(function(it,i){
+    var r=[i+1];if(fixed)r.push(pdfText(it.name));
+    cols.forEach(function(c){
+      var v=c.v(it);
+      if(c.sum==='money')r.push(v===''?'':nf(v)+(kind==='tx'&&c.id==='final'&&it.corrected?'*':''));
+      else if(c.sum==='int')r.push(String(v));
+      else r.push(typeof v==='number'?nf(v):pdfText(v));
+    });
+    return r;
+  });
+  var tots=cols.map(function(c){
+    if(!c.sum)return '';var t=0;
+    items.forEach(function(it){var v=Number(c.v(it))||0;t+=c.sum==='int'?v*100:p100(v)});
+    return c.sum==='int'?String(Math.round(t/100)):nf(t/100);
+  });
+  var fs=cols.findIndex(function(c){return c.sum});
+  var lbl=kind==='doc'?'Grand total ('+items.length+' doctors)':kind==='pt'?'Grand total ('+items.length+' patients)':'Total ('+tx.length+' transactions)';
+  var foot;
+  if(fs<0)foot=[{content:lbl,colSpan:head.length,styles:{halign:'left'}}];
+  else foot=[{content:lbl,colSpan:base+fs,styles:{halign:'left'}}].concat(tots.slice(fs));
+  var right=[0];cols.forEach(function(c,i){if(c.num)right.push(base+i)});
+  var A=0,C=0,O=0;tx.forEach(function(t){A+=p100(t.amount);C+=p100(t.final);O+=p100(t.orig||0)});
+  var money=function(p){return nf(fromP(p))};
+  var doc=new J({orientation:head.length>7?'landscape':'portrait',unit:'mm',format:'a4'});
+  var pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(10,107,106);doc.text('Doctor Wise Commission Report',12,16);
+  doc.setFontSize(12);doc.setTextColor(15,42,44);
+  doc.text(pdfText(one?'Referral doctor: '+one:(kind==='pt'?'Patient wise summary':kind==='tx'?'Transaction details':'Doctor wise summary')+(new Set(tx.map(function(t){return t.key})).size===S.R.docs.length?' (all doctors)':' (selected doctors)')),12,23);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(88,112,111);
+  doc.text(pdfText('Source file: '+S.fileName+'   |   Generated: '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})),12,29);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(15,42,44);
+  doc.text('Transactions: '+tx.length+'     Total amount: Rs. '+money(A),12,36);
+  doc.text('Original commission: Rs. '+money(O)+'     Final commission (negatives as 0): Rs. '+money(C),12,42);
+  var cs={};right.forEach(function(i){cs[i]={halign:'right'}});
+  doc.autoTable({head:[head],body:body,foot:[foot],startY:47,theme:'grid',showFoot:'lastPage',margin:{left:12,right:12,bottom:16},
+    styles:{fontSize:8.5,cellPadding:1.8,lineColor:[217,229,228],lineWidth:.1,textColor:[15,42,44]},
+    headStyles:{fillColor:[13,139,138],textColor:255,fontStyle:'bold',halign:'left'},
+    footStyles:{fillColor:[222,242,241],textColor:[15,42,44],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[246,250,250]},columnStyles:cs,
+    didParseCell:function(d){if((d.section==='head'||d.section==='foot')&&d.column.index>0&&right.indexOf(d.column.index)>=0&&!(d.section==='foot'&&d.cell.colSpan>1))d.cell.styles.halign='right'}});
+  var y=doc.lastAutoTable.finalY+6;if(y>ph-20){doc.addPage();y=20}
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(88,112,111);
+  var note=kind==='tx'&&hasFinal&&tx.some(function(t){return t.corrected})?('* Final commission is 0 because the commission was negative in the billing file'+(hasOrig?' (see Original commission).':'.')):
+    'Original commission is the value in the billing file. Final commission counts negative values as 0.';
+  doc.text(note,12,y);
+  var n=doc.getNumberOfPages();
+  for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,140,140);doc.text('Page '+i+' of '+n,pw-12,ph-8,{align:'right'})}
+  return doc.output('arraybuffer');
+}
+function safeName(s){return String(s).replace(/[^\p{L}\p{N} ._-]+/gu,'').replace(/\s+/g,' ').trim().slice(0,60)}
+function exportName(view,ext){
+  var tx=scopeTx(view),one=docLabel(tx);
+  var what=view==='pt'?'Patient Wise':view==='tx'?'Transactions':'Commission Summary';
+  var who=one?safeName(one):(new Set(tx.map(function(t){return t.key})).size===S.R.docs.length?'All Doctors':'Selected Doctors');
+  return 'Doctor Wise '+what+' - '+who+'.'+ext;
+}
+var dlP=null;
+try{if(window.claude&&window.claude.use)dlP=Promise.resolve(window.claude.use('downloads')).catch(function(){return null})}catch(e){}
+async function saveFile(fname,bytes,mime){
+  var dl=dlP?await dlP:null;
+  if(dl){
+    try{await dl.save({filename:fname,data:bytes});toast('Saved '+fname)}
+    catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'The download was blocked in this view. Open the app in a full browser tab and try again.')}
+    return;
+  }
+  try{
+    var blob=new Blob([bytes],{type:mime});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast('Downloaded '+fname);
+  }catch(e){toast('Download is not available here.')}
+}
+async function doExport(view,fmt){
+  if(!S.R)return;
+  if(!scopeTx(view).length){toast('Nothing to export for this filter.');return}
+  var bytes;
+  try{bytes=fmt==='pdf'?new Uint8Array(buildPdf(view)):new Uint8Array(XLSX.write(buildWorkbook(view),{bookType:'xlsx',type:'array'}))}
+  catch(e){toast(e&&e.message?e.message:'Could not build the file.');console.error(e);return}
+  await saveFile(exportName(view,fmt),bytes,fmt==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+/* ---------- events ---------- */
+var drop=$('drop');
+$('file').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];handleFile(f);e.target.value=''});
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];handleFile(f)});
+window.addEventListener('dragover',function(e){e.preventDefault()});
+window.addEventListener('drop',function(e){e.preventDefault()});
+
+$('mapgrid').addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='sheetSel'){useSheet(t.value);process();return}
+  if(t.id==='hrIn'){
+    var sh=S.sheets[S.sheetName],v=parseInt(t.value,10);
+    if(!isFinite(v)||v<1)return;
+    S.hr=Math.min(Math.max(v-1-sh.rowOff,0),sh.raw.length-1);redetect();process();return;
+  }
+  var k=t.getAttribute('data-k');
+  if(k){
+    var v2=parseInt(t.value,10),fk=FIELDS.filter(function(f){return f.k===k})[0];
+    S.map[k]=v2;S.conf[k]=v2>=0?'manual':(fk.opt?'none':'missing');
+    FIELDS.forEach(function(f){if(f.k!==k&&v2>=0&&S.map[f.k]===v2){S.map[f.k]=-1;S.conf[f.k]=f.opt?'none':'missing'}});
+    if(!S.fillTouched)S.fill=guessFill();
+    process();
+    $('mapping').open=true;
+  }
+});
+$('fillBlank').addEventListener('change',function(e){S.fill=e.target.checked;S.fillTouched=true;process();$('mapping').open=true});
+
+$('q').addEventListener('input',function(e){S.view.q=e.target.value;renderSummary()});
+function setDoc(k){S.doc=k;S.tx.limit=150;S.pt.limit=200;$('docSel').value=k;$('pDoc').value=k;$('tDoc').value=k;renderSummary();renderPatients();renderTx()}
+$('docSel').addEventListener('change',function(e){setDoc(e.target.value)});
+$('pDoc').addEventListener('change',function(e){setDoc(e.target.value)});
+$('sortSel').addEventListener('change',function(e){S.view.sort=e.target.value;renderSummary()});
+$('posOnly').addEventListener('change',function(e){S.view.pos=e.target.checked;renderSummary()});
+$('sumTable').addEventListener('click',function(e){
+  var b=e.target.closest('[data-sort]');
+  if(b){
+    var f=b.getAttribute('data-sort'),cur=S.view.sort.split('-');
+    S.view.sort=f+'-'+(cur[0]===f?(cur[1]==='asc'?'desc':'asc'):(f==='name'?'asc':'desc'));
+    $('sortSel').value=S.view.sort;renderSummary();return;
+  }
+  var v=e.target.closest('[data-view]');
+  if(v){setDoc(v.getAttribute('data-view'));setTab('tx')}
+});
+$('pq').addEventListener('input',function(e){S.pt.q=e.target.value;S.pt.limit=200;renderPatients()});
+$('pSort').addEventListener('change',function(e){S.pt.sort=e.target.value;renderPatients()});
+$('pMore').addEventListener('click',function(){S.pt.limit+=200;renderPatients()});
+document.addEventListener('click',function(e){var b=e.target.closest('.expbtn');if(b&&!b.disabled)doExport(b.getAttribute('data-view'),b.getAttribute('data-fmt'))});
+$('tq').addEventListener('input',function(e){S.tx.q=e.target.value;S.tx.limit=150;renderTx()});
+$('tDoc').addEventListener('change',function(e){setDoc(e.target.value)});
+$('tCorr').addEventListener('change',function(e){S.tx.corr=e.target.checked;S.tx.limit=150;renderTx()});
+$('more').addEventListener('click',function(){S.tx.limit+=150;renderTx()});
+function setTab(t){
+  S.tab=t;
+  ['sum','pt','tx'].forEach(function(k){$('tab-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t});
+}
+$('tab-sum').addEventListener('click',function(){setTab('sum')});
+$('tab-pt').addEventListener('click',function(){setTab('pt')});
+$('tab-tx').addEventListener('click',function(){setTab('tx')});
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t.matches||!t.matches('.colbody input[data-g]'))return;
+  var g=t.getAttribute('data-g'),id=t.getAttribute('data-id');
+  (S.xc[g]||(S.xc[g]={}))[id]=t.checked;
+  Array.prototype.forEach.call(document.querySelectorAll('.colbody input[data-g="'+g+'"]'),function(x){if(x.getAttribute('data-id')===id)x.checked=t.checked});
+});
+document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('[data-reset]')){var open=Array.prototype.map.call(document.querySelectorAll('.colpick'),function(d){return d.open});S.xc={};renderPickers();Array.prototype.forEach.call(document.querySelectorAll('.colpick'),function(d,i){d.open=open[i]});toast('Columns reset to default.')}
+});
+window.__app={S:S,handleFile:handleFile};
+})();
+</script>
+</body>
+</html>
